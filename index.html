@@ -1,0 +1,174 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2487.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import { useState, useEffect } from "react";</p>
+<p class="p1">import { Card, CardContent } from "@/components/ui/card";</p>
+<p class="p1">import { Button } from "@/components/ui/button";</p>
+<p class="p1">import { Input } from "@/components/ui/input";</p>
+<p class="p1">import { Select, SelectItem } from "@/components/ui/select";</p>
+<p class="p2"><br></p>
+<p class="p1">const STORAGE_KEY = "timbrature_data";</p>
+<p class="p2"><br></p>
+<p class="p1">const workReasons = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Installazione",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Manutenzione",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Assistenza",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Sopralluogo",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Altro",</p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">function calculateHours(start, end, pauseStart, pauseEnd) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!start || !end) return 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let total = (new Date(`1970-01-01T${end}`) - new Date(`1970-01-01T${start}`)) / 3600000;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (pauseStart &amp;&amp; pauseEnd) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>total -= (new Date(`1970-01-01T${pauseEnd}`) - new Date(`1970-01-01T${pauseStart}`)) / 3600000;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return Math.max(0, total);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function getOvertime(hours, isWeekend) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (isWeekend) return hours;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return hours &gt; 8 ? hours - 8 : 0;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function calculateTrasferta(day) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let total = 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (day.km &gt; 0 &amp;&amp; day.km &lt;= 200) total += 5.16;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (day.km &gt; 200) total += 10.33;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (day.before7) total += 4.65;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (day.after20) total += 4.65;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (day.sleep) total += 15.49;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return total;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">export default function App() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [days, setDays] = useState([]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const saved = localStorage.getItem(STORAGE_KEY);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (saved) setDays(JSON.parse(saved));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, []);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(days));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}, [days]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const addDay = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDays([</p>
+<p class="p1"><span class="Apple-converted-space">      </span>...days,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>date: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>client: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>reason: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>start: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>pauseStart: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>pauseEnd: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>end: "",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>km: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>before7: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>after20: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sleep: false,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const updateDay = (index, field, value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updated = [...days];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>updated[index][field] = value;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setDays(updated);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const monthlySummary = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let totalHours = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let totalOvertime = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let totalKm = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let trasfertaTotal = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>days.forEach((d) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const isWeekend = new Date(d.date).getDay() % 6 === 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const h = calculateHours(d.start, d.end, d.pauseStart, d.pauseEnd);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>totalHours += h;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>totalOvertime += getOvertime(h, isWeekend);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>totalKm += d.km || 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>trasfertaTotal += calculateTrasferta(d);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>return { totalHours, totalOvertime, totalKm, trasfertaTotal };</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const summary = monthlySummary();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="p-4 max-w-xl mx-auto space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1 className="text-xl font-bold text-center"&gt;Timbrature&lt;/h1&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;Button className="w-full" onClick={addDay}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>+ Giorno</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/Button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{days.map((day, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isWeekend = new Date(day.date).getDay() % 6 === 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const hours = calculateHours(day.start, day.end, day.pauseStart, day.pauseEnd);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const overtime = getOvertime(hours, isWeekend);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const trasferta = calculateTrasferta(day);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;Card key={i} className={`rounded-2xl shadow ${isWeekend ? "bg-red-100" : "bg-white"}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;CardContent className="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input type="date" value={day.date} onChange={(e) =&gt; updateDay(i, "date", e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input placeholder="Cliente" value={day.client} onChange={(e) =&gt; updateDay(i, "client", e.target.value)} /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Select value={day.reason} onValueChange={(v) =&gt; updateDay(i, "reason", v)}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>{workReasons.map((r) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;SelectItem key={r} value={r}&gt;{r}&lt;/SelectItem&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/Select&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="grid grid-cols-2 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.start} onChange={(e) =&gt; updateDay(i, "start", e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.end} onChange={(e) =&gt; updateDay(i, "end", e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.pauseStart} onChange={(e) =&gt; updateDay(i, "pauseStart", e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Input type="time" value={day.pauseEnd} onChange={(e) =&gt; updateDay(i, "pauseEnd", e.target.value)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Input type="number" placeholder="Km" value={day.km} onChange={(e) =&gt; updateDay(i, "km", Number(e.target.value))} /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="flex flex-wrap gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button size="sm" onClick={() =&gt; updateDay(i, "before7", !day.before7)}&gt;Prima 07&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button size="sm" onClick={() =&gt; updateDay(i, "after20", !day.after20)}&gt;Dopo 20&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;Button size="sm" onClick={() =&gt; updateDay(i, "sleep", !day.sleep)}&gt;Pernott.&lt;/Button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="text-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Ore: {hours.toFixed(2)} | Straord: {overtime.toFixed(2)}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="text-sm"&gt;Trasferta € {trasferta.toFixed(2)}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/Card&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;Card className="rounded-2xl bg-gray-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;CardContent className="space-y-1 text-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;Tot Ore: {summary.totalHours.toFixed(2)}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;Straordinari: {summary.totalOvertime.toFixed(2)}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;Km Totali: {summary.totalKm}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;Trasferte: € {summary.trasfertaTotal.toFixed(2)}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/CardContent&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/Card&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">}</p>
+</body>
+</html>
